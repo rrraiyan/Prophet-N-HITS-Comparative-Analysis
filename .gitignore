@@ -1,0 +1,16 @@
+# Files the notebook writes when it runs
+best_params_prophet.json
+best_params_nhits.json
+model_1_prophet.json
+model_2_prophet.json
+nhits_study_final.pkl
+optimization_summary.txt
+final_results_robust.csv
+chart_*.png
+0[1-7]_*.png
+smoke_run/
+
+# Local environment
+.venv/
+.ipynb_checkpoints/
+__pycache__/

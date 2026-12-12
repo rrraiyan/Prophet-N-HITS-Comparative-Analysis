@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    name: Smoke run (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      PYTHONUTF8: "1"
+      # Short run: 2 Optuna trials per model and 2 training epochs instead of 20/50 trials and 100 epochs
+      PROPHET_TRIALS: "2"
+      NHITS_TRIALS: "2"
+      NHITS_EPOCHS: "2"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install CPU-only PyTorch (Linux)
+        if: runner.os == 'Linux'
+        run: python -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Import check
+        run: python -c "import darts, prophet, optuna, kagglehub, torch, pytorch_lightning, plotly; from darts.models import NHiTSModel; print('imports ok')"
+
+      - name: Run the notebook end to end (short settings)
+        run: >
+          jupyter nbconvert --to notebook --execute Prophet_N-HITS_Comparison.ipynb
+          --output-dir "$RUNNER_TEMP" --ExecutePreprocessor.timeout=1200
