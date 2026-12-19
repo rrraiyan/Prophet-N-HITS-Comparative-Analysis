@@ -2,14 +2,14 @@
 
 A Jupyter notebook that forecasts Adobe's daily adjusted close price with Prophet and with N-HiTS (a neural forecasting model, via the `darts` library), and compares both against a persistence baseline (tomorrow's price = today's price).
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/rrraiyan/Prophet-N-HITS-Comparative-Analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/rrraiyan/Prophet-N-HITS-Comparative-Analysis/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## Method
 
 - Data: ADBE daily prices from the Kaggle dataset [paultimothymooney/stock-market-data](https://www.kaggle.com/datasets/paultimothymooney/stock-market-data). The notebook downloads only `ADBE.csv` (about 0.9 MB); no Kaggle account is needed.
 - Split: train 2014 to 2017, validation 2018, test 2019.
 - Prophet: log-transformed prices, US holidays, an added quarterly seasonality, and lag, moving-average and volatility regressors. 20 Optuna trials tune the prior scales and seasonality mode.
-- N-HiTS: robust-scaled prices, 60-day output window. 50 Optuna trials tune the architecture, dropout, batch size and learning rate, with up to 100 epochs per trial.
+- N-HiTS: log-transformed, scaled prices, 60-day output window. 50 Optuna trials tune the architecture, dropout, batch size and learning rate, with up to 100 epochs per trial.
 - Evaluation on the 2019 test set: rolling 1-step-ahead forecasts, and static forecasts at horizons from 7 to 250 days, scored by RMSE, MAE and MAPE in dollars.
 
 ## Results
